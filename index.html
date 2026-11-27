@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat Obby Levels List</title>
+<link rel="preconnect" href="https://docs.google.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#fff,#121318);--panel:light-dark(#fff,#1a1c22);--ink:light-dark(#1f2228,#e9eaee);
+  --muted:light-dark(#666c76,#9ea4b0);--line:light-dark(#cfd3d9,#353a45);--acc:light-dark(#c62f2f,#ff7373);--soft:light-dark(#f6f6f8,#22252d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.page{max-width:1080px;margin:0 auto;padding:0 14px;position:relative;z-index:1}
+/* edge decoration: diamond tiles */
+.edge{position:fixed;top:66px;bottom:0;width:calc((100vw - 1100px)/2);overflow:hidden;z-index:0;pointer-events:none}
+.edge.l{left:0}.edge.r{right:0}
+.edge svg{width:100%;height:100%}
+@media(max-width:1300px){.edge{display:none}}
+/* top bar */
+.top{background:var(--panel);border-bottom:1px solid var(--line);position:relative;z-index:2}
+.top .page{display:flex;flex-wrap:wrap;align-items:center;gap:4px 26px;min-height:66px}
+.logo{font-weight:700;font-size:21px;letter-spacing:.5px;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px;padding:8px 0}
+.logo small{color:var(--acc);font-size:12px;letter-spacing:0}
+.nav{display:flex;flex-wrap:wrap;gap:2px 18px}
+.nav a{display:flex;flex-direction:column;align-items:center;text-decoration:none;padding:6px 4px;line-height:1.1}
+.nav a span{font-size:10px;color:var(--muted);font-weight:600}
+.nav a b{font-size:18px;font-weight:600}
+.nav a.on b,.nav a:hover b{color:var(--acc)}
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px dashed var(--line);border-top:0;background:var(--panel)}
+.tabs a{text-align:center;font-weight:700;padding:12px 6px;text-decoration:none;min-height:44px}
+.tabs a.on{color:var(--acc);box-shadow:inset 0 -3px 0 var(--acc)}
+.tabs a:hover{color:var(--acc)}
+/* layout */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;padding:28px 0 40px;align-items:start}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px dashed var(--line);padding:20px}
+.list{display:grid;gap:26px;list-style:none;margin:0;padding:0}
+.lv{display:grid;grid-template-columns:206px minmax(0,1fr);gap:16px;align-items:center;text-decoration:none}
+.lv:hover h2,.lv:focus-visible h2{color:var(--acc)}
+.th{position:relative;aspect-ratio:206/116;display:block;overflow:hidden}
+.rk{position:absolute;left:8px;top:6px;z-index:1;font-weight:700;font-size:16px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.rk.g1,.rk.g2,.rk.g3{top:8px;font-size:14px;padding:2px 9px;border-radius:99px;text-shadow:none}
+.rk.g1{background:#e2a400;color:#3a2800}.rk.g2{background:#c3cad3;color:#22262c}.rk.g3{background:#c07a3f;color:#2e1a08}
+.th svg,.th img{position:absolute;inset:0;width:100%;height:100%}.th img{object-fit:cover}
+.lv h2{font-size:clamp(20px,2.5vw,25px);font-weight:600;margin:0 0 2px;line-height:1.2}
+.pub{font-weight:600}.pub u{text-decoration-thickness:2px;text-underline-offset:3px}
+.pts{font-size:13px;color:var(--muted)}
+.tag{display:inline-block;font-size:11px;font-weight:700;border:1px solid var(--line);padding:1px 7px;margin:4px 4px 0 0;color:var(--muted)}
+.tag.r{color:var(--acc);border-color:var(--acc)}
+@media(max-width:600px){.lv{grid-template-columns:118px minmax(0,1fr);gap:12px}.box{padding:14px}.nav a b{font-size:15px}}
+/* sidebar */
+.side{display:grid;gap:22px}
+.side h3{font-size:24px;font-weight:600;text-align:center;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.side p{text-align:center;font-size:13px;margin:0 0 10px;color:var(--muted)}
+.names{text-align:center;font-weight:600;font-variant:small-caps;font-size:16px;margin:0}
+input,select{font:500 16px Montserrat,sans-serif;width:100%;height:44px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;margin-bottom:10px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mini{list-style:none;margin:0;padding:0;font-size:14px}
+.mini a{display:flex;justify-content:space-between;gap:8px;padding:7px 0;text-decoration:none;border-top:1px dashed var(--line)}
+.mini li:first-child a{border-top:0}
+.mini a:hover span{color:var(--acc)}
+.mini em{font-style:normal;color:var(--muted);white-space:nowrap}
+/* level page / tables */
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.head h1{font-size:clamp(26px,3.6vw,38px);font-weight:700;margin:0;line-height:1.1}
+@media(max-width:640px){.head{grid-template-columns:minmax(0,1fr)}}
+.v{display:grid;gap:22px}
+.v h2{font-size:22px;font-weight:600;text-align:center;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px dashed var(--line);text-align:left}
+th{font-weight:700;color:var(--muted);font-size:12px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;text-align:center}
+.grid4 div{background:var(--soft);padding:12px}
+.grid4 b{display:block;font-size:clamp(17px,2vw,22px);overflow-wrap:anywhere}
+.grid4 span{font-size:12px;color:var(--muted)}
+.btn{font:700 13px Montserrat,sans-serif;height:34px;padding:0 12px;border:0;background:var(--acc);color:#fff;cursor:pointer;margin-left:8px}
+.pager{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.pager a,.back{font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.pager a:hover,.back:hover{color:var(--acc)}
+.empty{text-align:center;color:var(--muted)}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted);padding:18px 0 26px;background:var(--panel);position:relative;z-index:1}
+</style>
+</head>
+<body>
+<div class="edge l" id="el" aria-hidden="true"></div><div class="edge r" id="er" aria-hidden="true"></div>
+
+<header class="top"><div class="page">
+  <a class="logo" href="#">FOLL <small>Flat Obby Levels List</small></a>
+  <nav class="nav">
+    <a href="#" id="n-list"><span>Flat Obby II: Refreshed</span><b>Levels List</b></a>
+    <a href="#stats" id="n-stats"><span>Players</span><b>Stats Viewer</b></a>
+    <a href="#creators" id="n-cre"><span>Builders</span><b>Creators</b></a>
+  </nav>
+</div></header>
+
+<div class="page">
+  <nav class="tabs" id="tabs">
+    <a href="#" data-t="main">Main List</a><a href="#extended" data-t="extended">Extended List</a><a href="#legacy" data-t="legacy">Legacy List</a>
+  </nav>
+  <div class="cols">
+    <main id="view"></main>
+    <aside class="side">
+      <section class="box"><h3>About the game</h3>
+        <p>Flat Obby II: Refreshed is a game made in Obby Creator on Roblox where every obstacle sits flat on the ground. Instead of jumping between platforms, you dodge the hazards as they come at you. This list ranks its hardest levels.</p>
+      </section>
+      <section class="box"><h3>Find a level</h3>
+        <input id="q" type="search" placeholder="Level, creator or player" aria-label="Search">
+        <select id="who" aria-label="Creator"></select>
+      </section>
+      <section class="box"><h3>Submit a record</h3><div id="submit"></div></section>
+      <section class="box"><h3>List Editors</h3>
+        <p>Contact these people if you have problems with the list or want something changed.</p>
+        <p class="names" id="eds">No editors listed yet.</p>
+      </section>
+      <section class="box"><h3>Unbeaten</h3><ul class="mini" id="unb"></ul></section>
+      <section class="box"><h3>Guidelines</h3>
+        <div id="rules"><p>Levels are placed by difficulty, hardest first. Every completion needs video proof and is checked by an editor before it counts.</p></div>
+      </section>
+    </aside>
+  </div>
+</div>
+<footer><div class="page">FOLL · Flat Obby Levels List · a fan-made list for Flat Obby II: Refreshed, a game made in Obby Creator. Not affiliated with Roblox.</div></footer>
+
+<script>
+{
+/* ===== THE LIST =====
+   SHEET_CSV: paste your Google Sheet's "Publish to web" CSV link here and the site reads the sheet live.
+   Columns it looks for (by header name): spot, level name, creator, verifier, victors, victor list, obby id, image, video, pack.
+   If the link is empty or can't be reached, the built-in DATA below is used.
+   image = a picture link (https://…) or a file name inside the site's images/ folder (e.g. flow.png)
+   video = a YouTube link; its thumbnail is used when there's no image
+   pack  = for a level pack only: its levels in play order, separated by commas.
+           Levels that are also on the list get linked, and beating the pack credits them. */
+const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQZt2_YobG5vgEtHDm2B77CNO__IwVRwKPzLx46L3ZDTru4qb7C9BU4IiBFmIfDcY742JKFvFyUZvOm/pub?gid=0&single=true&output=csv";
+/* RECORDS_CSV: the "Publish to web" CSV link of the Form Responses tab (player, level, footage, status).
+   Only rows whose status is "accepted" are shown. FORM_URL: link to the Google Form players submit records with. */
+const RECORDS_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQZt2_YobG5vgEtHDm2B77CNO__IwVRwKPzLx46L3ZDTru4qb7C9BU4IiBFmIfDcY742JKFvFyUZvOm/pub?gid=526579788&single=true&output=csv";
+const FORM_URL = "https://forms.gle/2oqhQGDo21bGjFxj8";
+/* [position, level name, creator, verifier, victors, named victors (comma-separated), obby id, image, video, pack levels] */
+const DATA = [
+  [1,"FLOW","ocelotnow","ocelotnow",0,"","786326165#35","","",""],
+  [2,"The 10 Jumps of Pain","ocelotnow","ocelotnow",1,"oError404o","786326165#20","","",""],
+  [3,"Insane (Level pack)","ocelotnow","ocelotnow",0,"","786326165#20","","","I is for Impossible, Times Square, Corridor, Enterprise, Pentagon Trial IV, Level Rush, Homestretch, Unexpectancy Redux, Invisible Threat, Ticklish, The 5 Jumps of Pain"],
+  [4,"Terror Corridor (Level pack)","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [5,"Tight Spaces (Unnerfed)","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [6,"The 5 Jumps of Pain","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [7,"Trouble Corridor (Level pack)","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [8,"Hard (Level pack, NCM)","ocelotnow","ocelotnow",0,"","786326165#20","","","Busy Street, Spinning Intersection Redux, Inhale Exhale, Unstable Factory, Pentagon Trial III, Cruise Ships, Skewed Jumprope"],
+  [9,"Tight Spaces","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [10,"The Long Run...","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [11,"Unexpectancy Redux","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [12,"Homestretch","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [13,"Impossible Breathing(Unnerfed)","LoveWinning01","ocelotnow",0,"","960644322#17","","",""],
+  [14,"Level Rush","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [15,"The Sequel","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [16,"Hard (Level pack)","ocelotnow","ocelotnow",0,"","786326165#20","","","Busy Street, Spinning Intersection Redux, Inhale Exhale, Unstable Factory, Pentagon Trial III, Cruise Ships, Skewed Jumprope"],
+  [17,"Pentagon Trial IV","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [18,"Ticklish","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [19,"Birthday (Level pack)","ocelotnow","ocelotnow",0,"","786326165#35","","",""],
+  [20,"Corridor","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [21,"Invisible Threat","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [22,"Celebration","ocelotnow","ocelotnow",0,"","786326165#35","","",""],
+  [23,"Heated Tornado(Unnerfed)","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [24,"Enterprise","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [25,"Jump ropes (Level pack)","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [26,"Times Square","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [27,"Cruise Ships","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [28,"Timing Hops","LoveWinning01","LoveWinning01",0,"","960644322#17","","",""],
+  [29,"I is for Impossible","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [30,"Pentagon Trial III","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [31,"Jumprope","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [32,"Unstable Factory","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [33,"Inhale Exhale","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [34,"Spinning Intersection Redux","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [35,"Skewed Jumprope","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [36,"Familiar Color","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [37,"Busy Street","ocelotnow","ocelotnow",0,"","786326165#20","","",""],
+  [38,"Pentagon Trial II","ocelotnow","ocelotnow",0,"","786326165#20","","",""]
+];
+const MAIN_END = 25, EXTENDED_END = 50;          // positions 1–25 main, 26–50 extended, 51+ legacy
+const POINTS = [100,86,75,69,63,57,53,49,46,42,40,38,35,33,31,29,26,24,22,19,17,15,13,10,8];  // points for #1, #2, #3 … (totals 1000)
+const points = r => POINTS[r - 1] || 0;          // positions without a value get 0
+/* ============================== */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = id => document.getElementById(id);
+const driveId = u => (String(u||"").match(/drive\.google\.com\/(?:open\?id=|file\/d\/|uc\?(?:export=\w+&)?id=|thumbnail\?id=)([\w-]{20,})/)||[])[1] || "";
+const driveThumb = id => `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+const ytId = u => (String(u||"").match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/)||[])[1] || "";
+const toLevel = ([rank,name,creator,verifier,victors,named,id,image,video,pack]) => {
+  name = String(name||"").trim(); rank = +rank;
+  const m = name.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+  const img = String(image||"").trim(), vurl = String(video||"").trim(), vid = ytId(vurl), dimg = driveId(img), dvid = driveId(vurl);
+  return {rank,name,base:m?m[1].trim():name,tags:m?m[2].split(",").map(t=>t.trim()).filter(Boolean):[],creator:String(creator||"").trim(),
+    verifier:String(verifier||"").trim(),victors:+victors||0,sheetV:+victors||0,named:String(named||"").split(",").map(s=>s.trim()).filter(Boolean),id:String(id||"").trim(),
+    pic: dimg ? driveThumb(dimg) : img ? (/^https?:\/\//i.test(img) ? img : "images/" + img) : vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : dvid ? driveThumb(dvid) : "",
+    video: vid ? `https://www.youtube.com/watch?v=${vid}` : /^https?:\/\//i.test(vurl) ? vurl : "", pts:points(rank),
+    packList:String(pack||"").split(",").map(s=>s.trim()).filter(Boolean), members:[], packs:[]};
+};
+let levels = DATA.map(toLevel), creators = [], RECORDS = [];
+const parseCSV = t => { const rows = [[]]; let f = "", q = false;
+  for (let i = 0; i < t.length; i++) { const c = t[i];
+    if (q) { if (c === '"' && t[i+1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { rows.at(-1).push(f); f = ""; }
+    else if (c === "\n") { rows.at(-1).push(f); f = ""; rows.push([]); } else if (c !== "\r") f += c; }
+  rows.at(-1).push(f); return rows; };
+/* extra columns in Sheet1: "editors" and "guidelines", one entry per cell going down */
+const sideFromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x => x.trim().toLowerCase());
+  const list = k => { const i = H.indexOf(k); return i < 0 ? [] : rows.map(r => (r[i] || "").trim()).filter(Boolean); };
+  return {editors: list("editors"), rules: list("guidelines")}; };
+const fromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x => x.toLowerCase());
+  const col = (k, d) => { const i = H.findIndex(x => x.includes(k)); return i >= 0 ? i : d; };   // d = fallback column (A=0) if a header is renamed
+  const vi = H.findIndex(x => x.includes("victor") && !x.includes("list"));
+  const idx = [col("spot",0),col("level",1),col("creator",2),col("verifier",3),vi >= 0 ? vi : 4,col("victor list",5),col("obby",6),col("image",7),col("video",8),col("pack",9)];
+  return rows.map(r => idx.map(i => i < 0 ? "" : r[i])).filter(r => r[0] && r[1] && !isNaN(+r[0])).map(toLevel).sort((a,b) => a.rank - b.rank); };
+const ACCEPT = /^\s*(accepted|approved|yes|y|true|✓|✔)\s*$/i;
+const recordsFromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x => x.toLowerCase());
+  const f = (...ks) => { for (const k of ks) { const i = H.findIndex(x => x.includes(k)); if (i >= 0) return i; } return -1; };
+  const [ip, il, iv, is, id] = [f("player","name"), f("level"), f("video","footage","proof","link"), f("status"), f("date","timestamp")];
+  return rows.filter(r => r[ip] && r[il] && is >= 0 && ACCEPT.test(r[is] || ""))
+    .map(r => ({player:r[ip].trim(), level:r[il].trim(), video:iv >= 0 ? (r[iv]||"").trim() : "", date:id >= 0 ? (r[id]||"").trim().split(" ")[0] : ""})); };
+const pl = (n,w) => `${n} ${w}${n===1?"":"s"}`;
+const tabOf = r => r <= MAIN_END ? "main" : r <= EXTENDED_END ? "extended" : "legacy";
+
+/* edge decoration: a lattice of diamond tiles, thicker toward the outer edge */
+const rng = seed => () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const edge = left => {
+  const R = rng(left ? 11 : 23), cols = ["#d23a3a","#b02a2a","#e85a4f","#8e1f1f","#f07a6a","#c94040"], s = 34;
+  let out = "";
+  for (let row = 0; row < 90; row++) for (let c = 0; c < 14; c++) {
+    const x = c * s + (row % 2 ? s / 2 : 0), y = row * s / 2, d = left ? 1 - x / 470 : x / 470;
+    if (R() < 0.08 + d * d * 0.95) { const k = s / 2 - 2 - R() * 4;
+      out += `<path d="M${x} ${y - k}L${x + k} ${y}L${x} ${y + k}L${x - k} ${y}Z" fill="${cols[Math.floor(R() * cols.length)]}" opacity="${(0.5 + R() * 0.5).toFixed(2)}"/>`; }
+  }
+  return `<svg viewBox="0 0 470 1500" preserveAspectRatio="${left ? "xMinYMin" : "xMaxYMin"} slice">${out}</svg>`;
+};
+$("el").innerHTML = edge(true); $("er").innerHTML = edge(false);
+
+/* thumbnail: the level's picture, or the same plain placeholder for every level */
+const PLACEHOLDER = `<svg viewBox="0 0 206 116" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <rect width="206" height="116" fill="#2e3238"/>
+  <text x="103" y="62" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="600" font-size="12" fill="#8d939c">No thumbnail yet</text></svg>`;
+const thumb = l => `<span class="th"><span class="rk${l.rank <= 3 ? " g" + l.rank : ""}">#${l.rank}</span>${PLACEHOLDER}${l.pic ? `<img src="${esc(l.pic)}" alt="" ${l.rank <= 12 ? "" : 'loading="lazy" '}onerror="this.remove()">` : ""}</span>`;
+const tags = l => l.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("") + (l.members.length ? `<span class="tag">${pl(l.members.length,"level")}</span>` : "")
+  + l.packs.map(pk => `<span class="tag">In ${esc(pk.base)} pack</span>`).join("") + (l.victors ? "" : `<span class="tag r">Unbeaten</span>`);
+
+const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
+function setup(){
+creators = [...new Set(levels.map(l => l.creator))];
+levels.forEach(l => { l.members = []; l.packs = []; });
+levels.forEach(pk => { pk.members = pk.packList.map(n => { const lv = levels.find(x => x !== pk && (norm(x.name) === norm(n) || norm(x.base) === norm(n)));
+  if (lv) lv.packs.push(pk); return {name:n, lv}; }); });
+levels.forEach(l => { l.recs = l.named.map(p => ({player:p, video:"", date:""})); });
+RECORDS.forEach(r => { const lv = levels.find(x => norm(x.name) === norm(r.level) || norm(x.base) === norm(r.level)); if (!lv) return;
+  const have = lv.recs.find(x => norm(x.player) === norm(r.player));
+  if (have) { have.video ||= r.video; have.date ||= r.date; } else lv.recs.push({...r}); });
+levels.forEach(l => { l.packRecs = l.packs.flatMap(pk => pk.recs.filter(r => !l.recs.some(x => norm(x.player) === norm(r.player))).map(r => ({player:r.player, pack:pk})));
+  l.victors = Math.max(l.sheetV, new Set([...l.recs, ...l.packRecs].map(r => norm(r.player))).size); });
+$("who").innerHTML = `<option value="">All creators</option>` + creators.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+$("unb").innerHTML = levels.filter(l => !l.victors).map(l => `<li><a href="#level-${l.rank}"><span>#${l.rank} ${esc(l.base)}</span><em>${l.pts} pts</em></a></li>`).join("");
+}
+
+function listView(tab){
+  const q = $("q").value.trim().toLowerCase(), who = $("who").value;
+  const searching = q || who;
+  const list = levels.filter(l => (searching || tabOf(l.rank) === tab) && (!who || l.creator === who) &&
+    (!q || [l.name,l.creator,l.verifier,l.recs.map(r => r.player).join(" "),l.id].join(" ").toLowerCase().includes(q)));
+  if (!list.length) return `<div class="box empty">${searching ? "No levels match that search." : tab === "legacy" ? "No legacy levels yet. Levels pushed below #" + EXTENDED_END + " will show up here." : tab === "extended" ? "No extended levels yet. Levels pushed below #" + MAIN_END + " will show up here." : "No levels here yet."}</div>`;
+  return `<ol class="list">${list.map(l => `<li><a class="box lv" href="#level-${l.rank}">${thumb(l)}<div>
+    <h2>#${l.rank} – ${esc(l.base)}</h2><div class="pub">published by <u>${esc(l.creator)}</u></div>
+    <div class="pts">${l.pts.toFixed(2)} points — ${pl(l.victors,"victor")}</div><div>${tags(l)}</div></div></a></li>`).join("")}</ol>`;
+}
+
+function levelView(l){
+  const i = levels.indexOf(l), prev = levels[i-1], next = levels[i+1];
+  return `<div class="v"><a class="back" href="${tabOf(l.rank)==="main"?"#":"#"+tabOf(l.rank)}">← Back to the ${tabOf(l.rank)} list</a>
+  <section class="box head">${thumb(l)}<div><h1>#${l.rank} – ${esc(l.base)}</h1><div class="pub">published by <u>${esc(l.creator)}</u>, verified by <u>${esc(l.verifier)}</u></div><div>${tags(l)}</div>${l.packs.map(pk => `<p>Part of the <a href="#level-${pk.rank}">${esc(pk.base)} pack (#${pk.rank})</a></p>`).join("")}${l.video ? `<p><a class="back" href="${esc(l.video)}" target="_blank" rel="noopener">▶ Watch the video</a></p>` : ""}</div></section>
+  <section class="box"><div class="grid4">
+    <div><b>#${l.rank}</b><span>Position</span></div><div><b>${l.pts.toFixed(2)}</b><span>Points</span></div>
+    <div><b>${l.victors}</b><span>Victors</span></div><div><b>${l.id ? esc(l.id) : "–"}</b><span>Obby ID${l.id ? ` <button class="btn" data-c="${esc(l.id)}">Copy</button>` : ""}</span></div></div></section>
+  ${l.members.length ? `<section class="box"><h2>Levels in this pack</h2><p class="empty">Beaten in one session with checkpoints, in this order. Beating the pack also counts for every level below.</p>
+    <table><thead><tr><th>Order</th><th>Level</th><th>List position</th><th class="n">Points</th></tr></thead><tbody>${l.members.map((m,i) => `<tr><td>${i+1}</td><td>${m.lv ? `<a href="#level-${m.lv.rank}">${esc(m.lv.base)}</a>` : esc(m.name)}</td><td>${m.lv ? "#" + m.lv.rank : "Not on the list"}</td><td class="n">${m.lv ? m.lv.pts.toFixed(2) : "–"}</td></tr>`).join("")}</tbody></table></section>` : ""}
+  <section class="box"><h2>Records</h2>${l.recs.length ? `<table><thead><tr><th>Player</th><th>Video</th><th>Date</th><th class="n">Points</th></tr></thead><tbody>
+    ${l.recs.map(r => { const v = /^https?:\/\//i.test(r.video) ? r.video : ""; return `<tr><td><a href="#stats">${esc(r.player)}</a></td><td>${v ? `<a href="${esc(v)}" target="_blank" rel="noopener">Watch</a>` : "–"}</td><td>${esc(r.date || "–")}</td><td class="n">${l.pts.toFixed(2)}</td></tr>`; }).join("")}</tbody></table>` : ""}
+    ${l.packRecs.length ? `<h2 style="margin-top:18px">Beaten through a pack</h2><table><thead><tr><th>Player</th><th>Pack</th></tr></thead><tbody>${l.packRecs.map(r => `<tr><td><a href="#stats">${esc(r.player)}</a></td><td><a href="#level-${r.pack.rank}">${esc(r.pack.base)}</a></td></tr>`).join("")}</tbody></table>` : ""}
+    <p class="empty">${!l.victors ? "Nobody has beaten this level yet." : l.victors > l.recs.length + l.packRecs.length ? `${pl(l.victors - l.recs.length - l.packRecs.length, "earlier victor")} not added by name yet.` : ""}</p>
+    ${FORM_URL ? `<p class="empty"><a class="back" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Beaten it? Submit a record →</a></p>` : ""}</section>
+  <nav class="pager">${prev ? `<a href="#level-${prev.rank}">← #${prev.rank} ${esc(prev.base)}</a>` : "<span></span>"}${next ? `<a href="#level-${next.rank}">#${next.rank} ${esc(next.base)} →</a>` : ""}</nav></div>`;
+}
+
+function statsView(){
+  const players = {};
+  const credit = (p,l) => { const o = (players[norm(p)] ||= {name:p,levels:new Set()}); o.levels.add(l); };
+  levels.forEach(l => l.recs.forEach(r => { credit(r.player,l); l.members.forEach(m => m.lv && credit(r.player,m.lv)); }));
+  Object.values(players).forEach(o => { o.levels = [...o.levels].sort((a,b) => a.rank - b.rank); o.pts = o.levels.reduce((a,l) => a + l.pts, 0); });
+  const rows = Object.values(players).sort((a,b) => b.pts - a.pts);
+  return `<div class="v"><section class="box"><h2>Stats Viewer</h2>
+    <p class="empty">Player rankings by total points from named records. Beating a pack also counts every list level inside it.</p>
+    ${rows.length ? `<table><thead><tr><th>Rank</th><th>Player</th><th>Hardest</th><th class="n">Beaten</th><th class="n">Points</th></tr></thead><tbody>
+    ${rows.map((p,i) => `<tr><td>#${i+1}</td><td><b>${esc(p.name)}</b></td><td><a href="#level-${p.levels[0].rank}">${esc(p.levels[0].base)}</a></td><td class="n">${p.levels.length}</td><td class="n">${p.pts.toFixed(2)}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="empty">No named records yet.</p>`}
+    <p class="empty">Every accepted record in the Records tab counts here.</p></section></div>`;
+}
+
+function creatorView(){
+  return `<div class="v">${creators.map(c => { const mine = levels.filter(l => l.creator === c);
+    return `<section class="box"><h2>${esc(c)}</h2><div class="grid4">
+      <div><b>${mine.length}</b><span>Levels made</span></div><div><b>${levels.filter(l=>l.verifier===c).length}</b><span>Verified</span></div>
+      <div><b>${mine.filter(l=>l.rank<=MAIN_END).length}</b><span>On main list</span></div></div>
+      <table style="margin-top:14px"><thead><tr><th>Pos.</th><th>Level</th><th class="n">Victors</th></tr></thead><tbody>${mine.map(l => `<tr><td>#${l.rank}</td><td><a href="#level-${l.rank}">${esc(l.base)}</a></td><td class="n">${l.victors}</td></tr>`).join("")}</tbody></table></section>`; }).join("")}</div>`;
+}
+
+let cur = location.hash.slice(1);
+function route(h = cur){
+  cur = h;
+  const m = h.match(/^level-(\d+)$/), l = m && levels.find(x => x.rank === +m[1]);
+  const tab = ["extended","legacy"].includes(h) ? h : (l ? tabOf(l.rank) : "main");
+  const onList = !l && h !== "stats" && h !== "creators";
+  document.querySelectorAll("#tabs a").forEach(a => a.classList.toggle("on", (onList || l) && a.dataset.t === tab));
+  $("n-list").classList.toggle("on", onList || !!l); $("n-stats").classList.toggle("on", h === "stats"); $("n-cre").classList.toggle("on", h === "creators");
+  $("view").innerHTML = l ? levelView(l) : h === "stats" ? statsView() : h === "creators" ? creatorView() : listView(tab);
+}
+["q","who"].forEach(id => $(id).addEventListener("input", () => { if (/^(level-|stats|creators)/.test(cur)) go(""); else route(); }));
+document.addEventListener("click", e => { const c = e.target.closest(".btn"); if (!c) return; e.preventDefault();
+  Promise.resolve().then(() => navigator.clipboard.writeText(c.dataset.c)).then(() => { c.textContent = "Copied"; }, () => { c.textContent = "Select it"; })
+    .finally(() => setTimeout(() => { c.textContent = "Copy"; }, 1600)); });
+const go = h => { route(h); try { if (location.hash.slice(1) !== h) location.hash = h; } catch (e) {} try { window.scrollTo(0,0); } catch (e) {} };
+document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; e.preventDefault(); go(a.getAttribute("href").slice(1)); });
+window.addEventListener("hashchange", () => { const h = location.hash.slice(1); if (h !== cur) { route(h); window.scrollTo(0,0); } });
+$("submit").innerHTML = FORM_URL ? `<p>Beaten a level? Send your completion with a video and an editor will check it.</p><p><a class="back" style="justify-content:center;width:100%;background:var(--acc);color:#fff" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Submit a record</a></p>` : `<p>Record submissions are opening soon.</p>`;
+setup(); route();
+const get = u => fetch(u).then(r => r.ok ? r.text() : Promise.reject());
+const apply = (lt, rt) => {
+  if (lt) { const L = fromCSV(lt); if (L.length) levels = L;
+    const side = sideFromCSV(lt);
+    if (side.editors.length) $("eds").textContent = side.editors.join(" · ");
+    if (side.rules.length) $("rules").innerHTML = side.rules.map(r => `<p>${esc(r)}</p>`).join(""); }
+  if (rt) RECORDS = recordsFromCSV(rt);
+  setup(); route();
+};
+/* repeat visits: draw the last copy of the sheet right away, then swap in the fresh one */
+try { const c = JSON.parse(localStorage.getItem("foll-sheet") || "null"); if (c && (c.lt || c.rt)) apply(c.lt, c.rt); } catch (e) {}
+Promise.all([SHEET_CSV ? get(SHEET_CSV).catch(() => "") : "", RECORDS_CSV ? get(RECORDS_CSV).catch(() => "") : ""]).then(([lt, rt]) => {
+  if (!lt && !rt) return;
+  apply(lt, rt);
+  try { localStorage.setItem("foll-sheet", JSON.stringify({lt, rt})); } catch (e) {}
+});
+}
+</script>
+</body>
+</html>
