@@ -299,16 +299,17 @@ function levelView(l){
 
 function statsView(){
   const players = {};
-  const credit = (p,l) => { const o = (players[norm(p)] ||= {name:p,levels:new Set()}); o.levels.add(l); };
-  levels.forEach(l => l.recs.forEach(r => { credit(r.player,l); l.members.forEach(m => m.lv && credit(r.player,m.lv)); }));
+  const credit = (p,l) => { const o = (players[norm(p)] ||= {name:p,levels:new Set(),ver:new Set()}); o.levels.add(l); return o; };
+  const beat = (p,l) => { const o = credit(p,l); l.members.forEach(m => m.lv && credit(p,m.lv)); return o; };
+  levels.forEach(l => { l.recs.forEach(r => beat(r.player,l)); if (l.verifier) beat(l.verifier,l).ver.add(l); });
   Object.values(players).forEach(o => { o.levels = [...o.levels].sort((a,b) => a.rank - b.rank); o.pts = o.levels.reduce((a,l) => a + l.pts, 0); });
   const rows = Object.values(players).sort((a,b) => b.pts - a.pts);
   return `<div class="v"><section class="box"><h2>Stats Viewer</h2>
-    <p class="empty">Player rankings by total points from named records. Beating a pack also counts every list level inside it.</p>
-    ${rows.length ? `<table><thead><tr><th>Rank</th><th>Player</th><th>Hardest</th><th class="n">Beaten</th><th class="n">Points</th></tr></thead><tbody>
-    ${rows.map((p,i) => `<tr><td>#${i+1}</td><td><b>${esc(p.name)}</b></td><td><a href="#level-${p.levels[0].rank}">${esc(p.levels[0].base)}</a></td><td class="n">${p.levels.length}</td><td class="n">${p.pts.toFixed(2)}</td></tr>`).join("")}</tbody></table>`
+    <p class="empty">Player rankings by total points. Verifying a level counts the same as beating it, and beating or verifying a pack also counts every list level inside it.</p>
+    ${rows.length ? `<table><thead><tr><th>Rank</th><th>Player</th><th>Hardest</th><th class="n">Beaten</th><th class="n">Verified</th><th class="n">Points</th></tr></thead><tbody>
+    ${rows.map((p,i) => `<tr><td>#${i+1}</td><td><b>${esc(p.name)}</b></td><td><a href="#level-${p.levels[0].rank}">${esc(p.levels[0].base)}</a></td><td class="n">${p.levels.length}</td><td class="n">${p.ver.size}</td><td class="n">${p.pts.toFixed(2)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="empty">No named records yet.</p>`}
-    <p class="empty">Every accepted record in the Records tab counts here.</p></section></div>`;
+    <p class="empty">Every accepted record and every verification counts here.</p></section></div>`;
 }
 
 function creatorView(){
