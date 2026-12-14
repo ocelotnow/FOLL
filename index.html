@@ -200,7 +200,8 @@ const toLevel = ([rank,name,creator,verifier,victors,named,id,image,video,pack])
   name = String(name||"").trim(); rank = +rank;
   const m = name.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
   const img = String(image||"").trim(), vurl = String(video||"").trim(), vid = ytId(vurl), dimg = driveId(img), dvid = driveId(vurl);
-  return {rank,name,base:m?m[1].trim():name,tags:m?m[2].split(",").map(t=>t.trim()).filter(Boolean):[],creator:String(creator||"").trim(),
+  const base = m ? m[1].trim() : name, tg = m ? m[2].split(",").map(t=>t.trim()).filter(Boolean) : [], modes = tg.filter(t => !/level pack/i.test(t));
+  return {rank,name,base,title: modes.length ? `${base} (${modes.join(", ")})` : base,tags:tg,creator:String(creator||"").trim(),
     verifier:String(verifier||"").trim(),victors:+victors||0,sheetV:+victors||0,named:String(named||"").split(",").map(s=>s.trim()).filter(Boolean),id:String(id||"").trim(),
     pic: dimg ? driveThumb(dimg) : img ? (/^https?:\/\//i.test(img) ? img : "images/" + img) : vid ? `https://i.ytimg.com/vi/${vid}/mqdefault.jpg` : dvid ? driveThumb(dvid) : "",
     video: vid ? `https://www.youtube.com/watch?v=${vid}` : /^https?:\/\//i.test(vurl) ? vurl : "", pts:points(rank),
@@ -250,23 +251,26 @@ const PLACEHOLDER = `<svg viewBox="0 0 206 116" preserveAspectRatio="xMidYMid sl
   <rect width="206" height="116" fill="#2e3238"/>
   <text x="103" y="62" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="600" font-size="12" fill="#8d939c">No thumbnail yet</text></svg>`;
 const thumb = l => `<span class="th"><span class="rk${l.rank <= 3 ? " g" + l.rank : ""}">#${l.rank}</span>${PLACEHOLDER}${l.pic ? `<img src="${esc(l.pic)}" alt="" ${l.rank <= 12 ? "" : 'loading="lazy" '}onerror="this.remove()">` : ""}</span>`;
-const tags = l => l.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("") + (l.members.length ? `<span class="tag">${pl(l.members.length,"level")}</span>` : "")
-  + l.packs.map(pk => `<span class="tag">In ${esc(pk.base)} pack</span>`).join("") + (l.victors ? "" : `<span class="tag r">Unbeaten</span>`);
+const packLabel = pk => pk.title;
+const packGroups = l => { const g = {}; l.packs.forEach(pk => (g[norm(pk.base)] ||= []).push(pk)); return Object.values(g); };
+const tags = l => l.tags.filter(t => /level pack/i.test(t)).map(t => `<span class="tag">${esc(t)}</span>`).join("") + (l.members.length ? `<span class="tag">${pl(l.members.length,"level")}</span>` : "")
+  + packGroups(l).map(g => `<span class="tag">In ${esc(g[0].base)} pack</span>`).join("") + (l.victors ? "" : `<span class="tag r">Unbeaten</span>`);
 
+const findLevel = (n, skip) => levels.find(x => x !== skip && norm(x.name) === norm(n)) || levels.find(x => x !== skip && norm(x.title) === norm(n)) || levels.find(x => x !== skip && norm(x.base) === norm(n));
 const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
 function setup(){
 creators = [...new Set(levels.map(l => l.creator))];
 levels.forEach(l => { l.members = []; l.packs = []; });
-levels.forEach(pk => { pk.members = pk.packList.map(n => { const lv = levels.find(x => x !== pk && (norm(x.name) === norm(n) || norm(x.base) === norm(n)));
+levels.forEach(pk => { pk.members = pk.packList.map(n => { const lv = findLevel(n, pk);
   if (lv) lv.packs.push(pk); return {name:n, lv}; }); });
 levels.forEach(l => { l.recs = l.named.map(p => ({player:p, video:"", date:""})); });
-RECORDS.forEach(r => { const lv = levels.find(x => norm(x.name) === norm(r.level) || norm(x.base) === norm(r.level)); if (!lv) return;
+RECORDS.forEach(r => { const lv = findLevel(r.level); if (!lv) return;
   const have = lv.recs.find(x => norm(x.player) === norm(r.player));
   if (have) { have.video ||= r.video; have.date ||= r.date; } else lv.recs.push({...r}); });
 levels.forEach(l => { l.packRecs = l.packs.flatMap(pk => pk.recs.filter(r => !l.recs.some(x => norm(x.player) === norm(r.player))).map(r => ({player:r.player, pack:pk})));
   l.victors = Math.max(l.sheetV, new Set([...l.recs, ...l.packRecs].map(r => norm(r.player))).size); });
 $("who").innerHTML = `<option value="">All creators</option>` + creators.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-$("unb").innerHTML = levels.filter(l => !l.victors).map(l => `<li><a href="#level-${l.rank}"><span>#${l.rank} ${esc(l.base)}</span><em>${l.pts} pts</em></a></li>`).join("");
+$("unb").innerHTML = levels.filter(l => !l.victors).map(l => `<li><a href="#level-${l.rank}"><span>#${l.rank} ${esc(l.title)}</span><em>${l.pts} pts</em></a></li>`).join("");
 }
 
 function listView(tab){
@@ -276,25 +280,25 @@ function listView(tab){
     (!q || [l.name,l.creator,l.verifier,l.recs.map(r => r.player).join(" "),l.id].join(" ").toLowerCase().includes(q)));
   if (!list.length) return `<div class="box empty">${searching ? "No levels match that search." : tab === "legacy" ? "No legacy levels yet. Levels pushed below #" + EXTENDED_END + " will show up here." : tab === "extended" ? "No extended levels yet. Levels pushed below #" + MAIN_END + " will show up here." : "No levels here yet."}</div>`;
   return `<ol class="list">${list.map(l => `<li><a class="box lv" href="#level-${l.rank}">${thumb(l)}<div>
-    <h2>#${l.rank} – ${esc(l.base)}</h2><div class="pub">published by <u>${esc(l.creator)}</u></div>
+    <h2>#${l.rank} – ${esc(l.title)}</h2><div class="pub">published by <u>${esc(l.creator)}</u></div>
     <div class="pts">${l.pts.toFixed(2)} points — ${pl(l.victors,"victor")}</div><div>${tags(l)}</div></div></a></li>`).join("")}</ol>`;
 }
 
 function levelView(l){
   const i = levels.indexOf(l), prev = levels[i-1], next = levels[i+1];
   return `<div class="v"><a class="back" href="${tabOf(l.rank)==="main"?"#":"#"+tabOf(l.rank)}">← Back to the ${tabOf(l.rank)} list</a>
-  <section class="box head">${thumb(l)}<div><h1>#${l.rank} – ${esc(l.base)}</h1><div class="pub">published by <u>${esc(l.creator)}</u>, verified by <u>${esc(l.verifier)}</u></div><div>${tags(l)}</div>${l.packs.map(pk => `<p>Part of the <a href="#level-${pk.rank}">${esc(pk.base)} pack (#${pk.rank})</a></p>`).join("")}${l.video ? `<p><a class="back" href="${esc(l.video)}" target="_blank" rel="noopener">▶ Watch the video</a></p>` : ""}</div></section>
+  <section class="box head">${thumb(l)}<div><h1>#${l.rank} – ${esc(l.title)}</h1><div class="pub">published by <u>${esc(l.creator)}</u>, verified by <u>${esc(l.verifier)}</u></div><div>${tags(l)}</div>${packGroups(l).map(g => `<p>Part of the ${g.sort((a,b) => b.rank - a.rank).map(pk => `<a href="#level-${pk.rank}">${esc(packLabel(pk))} pack (#${pk.rank})</a>`).join(" and the ")}</p>`).join("")}${l.video ? `<p><a class="back" href="${esc(l.video)}" target="_blank" rel="noopener">▶ Watch the video</a></p>` : ""}</div></section>
   <section class="box"><div class="grid4">
     <div><b>#${l.rank}</b><span>Position</span></div><div><b>${l.pts.toFixed(2)}</b><span>Points</span></div>
     <div><b>${l.victors}</b><span>Victors</span></div><div><b>${l.id ? esc(l.id) : "–"}</b><span>Obby ID${l.id ? ` <button class="btn" data-c="${esc(l.id)}">Copy</button>` : ""}</span></div></div></section>
-  ${l.members.length ? `<section class="box"><h2>Levels in this pack</h2><p class="empty">Beaten in one session with checkpoints, in this order. Beating the pack also counts for every level below.</p>
-    <table><thead><tr><th>Order</th><th>Level</th><th>List position</th><th class="n">Points</th></tr></thead><tbody>${l.members.map((m,i) => `<tr><td>${i+1}</td><td>${m.lv ? `<a href="#level-${m.lv.rank}">${esc(m.lv.base)}</a>` : esc(m.name)}</td><td>${m.lv ? "#" + m.lv.rank : "Not on the list"}</td><td class="n">${m.lv ? m.lv.pts.toFixed(2) : "–"}</td></tr>`).join("")}</tbody></table></section>` : ""}
+  ${l.members.length ? `<section class="box"><h2>Levels in this pack</h2><p class="empty">Beaten in one session ${l.tags.some(t => /^ncm$|no checkpoint/i.test(t)) ? "with no checkpoints" : "with checkpoints"}, in this order. Beating the pack also counts for every level below.</p>
+    <table><thead><tr><th>Order</th><th>Level</th><th>List position</th><th class="n">Points</th></tr></thead><tbody>${l.members.map((m,i) => `<tr><td>${i+1}</td><td>${m.lv ? `<a href="#level-${m.lv.rank}">${esc(m.lv.title)}</a>` : esc(m.name)}</td><td>${m.lv ? "#" + m.lv.rank : "Not on the list"}</td><td class="n">${m.lv ? m.lv.pts.toFixed(2) : "–"}</td></tr>`).join("")}</tbody></table></section>` : ""}
   <section class="box"><h2>Records</h2>${l.recs.length ? `<table><thead><tr><th>Player</th><th>Video</th><th>Date</th><th class="n">Points</th></tr></thead><tbody>
     ${l.recs.map(r => { const v = /^https?:\/\//i.test(r.video) ? r.video : ""; return `<tr><td><a href="#stats">${esc(r.player)}</a></td><td>${v ? `<a href="${esc(v)}" target="_blank" rel="noopener">Watch</a>` : "–"}</td><td>${esc(r.date || "–")}</td><td class="n">${l.pts.toFixed(2)}</td></tr>`; }).join("")}</tbody></table>` : ""}
-    ${l.packRecs.length ? `<h2 style="margin-top:18px">Beaten through a pack</h2><table><thead><tr><th>Player</th><th>Pack</th></tr></thead><tbody>${l.packRecs.map(r => `<tr><td><a href="#stats">${esc(r.player)}</a></td><td><a href="#level-${r.pack.rank}">${esc(r.pack.base)}</a></td></tr>`).join("")}</tbody></table>` : ""}
+    ${l.packRecs.length ? `<h2 style="margin-top:18px">Beaten through a pack</h2><table><thead><tr><th>Player</th><th>Pack</th></tr></thead><tbody>${l.packRecs.map(r => `<tr><td><a href="#stats">${esc(r.player)}</a></td><td><a href="#level-${r.pack.rank}">${esc(packLabel(r.pack))}</a></td></tr>`).join("")}</tbody></table>` : ""}
     <p class="empty">${!l.victors ? "Nobody has beaten this level yet." : l.victors > l.recs.length + l.packRecs.length ? `${pl(l.victors - l.recs.length - l.packRecs.length, "earlier victor")} not added by name yet.` : ""}</p>
     ${FORM_URL ? `<p class="empty"><a class="back" href="${esc(FORM_URL)}" target="_blank" rel="noopener">Beaten it? Submit a record →</a></p>` : ""}</section>
-  <nav class="pager">${prev ? `<a href="#level-${prev.rank}">← #${prev.rank} ${esc(prev.base)}</a>` : "<span></span>"}${next ? `<a href="#level-${next.rank}">#${next.rank} ${esc(next.base)} →</a>` : ""}</nav></div>`;
+  <nav class="pager">${prev ? `<a href="#level-${prev.rank}">← #${prev.rank} ${esc(prev.title)}</a>` : "<span></span>"}${next ? `<a href="#level-${next.rank}">#${next.rank} ${esc(next.title)} →</a>` : ""}</nav></div>`;
 }
 
 function statsView(){
@@ -307,7 +311,7 @@ function statsView(){
   return `<div class="v"><section class="box"><h2>Stats Viewer</h2>
     <p class="empty">Player rankings by total points. Verifying a level counts the same as beating it, and beating or verifying a pack also counts every list level inside it.</p>
     ${rows.length ? `<table><thead><tr><th>Rank</th><th>Player</th><th>Hardest</th><th class="n">Beaten</th><th class="n">Verified</th><th class="n">Points</th></tr></thead><tbody>
-    ${rows.map((p,i) => `<tr><td>#${i+1}</td><td><b>${esc(p.name)}</b></td><td><a href="#level-${p.levels[0].rank}">${esc(p.levels[0].base)}</a></td><td class="n">${p.levels.length}</td><td class="n">${p.ver.size}</td><td class="n">${p.pts.toFixed(2)}</td></tr>`).join("")}</tbody></table>`
+    ${rows.map((p,i) => `<tr><td>#${i+1}</td><td><b>${esc(p.name)}</b></td><td><a href="#level-${p.levels[0].rank}">${esc(p.levels[0].title)}</a></td><td class="n">${p.levels.length}</td><td class="n">${p.ver.size}</td><td class="n">${p.pts.toFixed(2)}</td></tr>`).join("")}</tbody></table>`
     : `<p class="empty">No named records yet.</p>`}
     <p class="empty">Every accepted record and every verification counts here.</p></section></div>`;
 }
@@ -317,7 +321,7 @@ function creatorView(){
     return `<section class="box"><h2>${esc(c)}</h2><div class="grid4">
       <div><b>${mine.length}</b><span>Levels made</span></div><div><b>${levels.filter(l=>l.verifier===c).length}</b><span>Verified</span></div>
       <div><b>${mine.filter(l=>l.rank<=MAIN_END).length}</b><span>On main list</span></div></div>
-      <table style="margin-top:14px"><thead><tr><th>Pos.</th><th>Level</th><th class="n">Victors</th></tr></thead><tbody>${mine.map(l => `<tr><td>#${l.rank}</td><td><a href="#level-${l.rank}">${esc(l.base)}</a></td><td class="n">${l.victors}</td></tr>`).join("")}</tbody></table></section>`; }).join("")}</div>`;
+      <table style="margin-top:14px"><thead><tr><th>Pos.</th><th>Level</th><th class="n">Victors</th></tr></thead><tbody>${mine.map(l => `<tr><td>#${l.rank}</td><td><a href="#level-${l.rank}">${esc(l.title)}</a></td><td class="n">${l.victors}</td></tr>`).join("")}</tbody></table></section>`; }).join("")}</div>`;
 }
 
 let cur = location.hash.slice(1);
