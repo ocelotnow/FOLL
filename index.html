@@ -222,7 +222,8 @@ const fromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x => x.
   const col = (k, d) => { const i = H.findIndex(x => x.includes(k)); return i >= 0 ? i : d; };   // d = fallback column (A=0) if a header is renamed
   const vi = H.findIndex(x => x.includes("victor") && !x.includes("list"));
   const idx = [col("spot",0),col("level",1),col("creator",2),col("verifier",3),vi >= 0 ? vi : 4,col("victor list",5),col("obby",6),col("image",7),col("video",8),col("pack",9)];
-  return rows.map(r => idx.map(i => i < 0 ? "" : r[i])).filter(r => r[0] && r[1] && !isNaN(+r[0])).map(toLevel).sort((a,b) => a.rank - b.rank); };
+  // a level's position is its row order in the sheet (top row = #1), so inserting a row moves everything below it down
+  return rows.map(r => idx.map(i => i < 0 ? "" : r[i])).filter(r => String(r[1] || "").trim()).map((r, i) => toLevel([i + 1, ...r.slice(1)])); };
 const ACCEPT = /^\s*(accepted|approved|yes|y|true|✓|✔)\s*$/i;
 const recordsFromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x => x.toLowerCase());
   const f = (...ks) => { for (const k of ks) { const i = H.findIndex(x => x.includes(k)); if (i >= 0) return i; } return -1; };
