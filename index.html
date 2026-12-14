@@ -219,9 +219,10 @@ const sideFromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x =
   const list = k => { const i = H.indexOf(k); return i < 0 ? [] : rows.map(r => (r[i] || "").trim()).filter(Boolean); };
   return {editors: list("editors"), rules: list("guidelines"), about: list("about")}; };
 const fromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x => x.toLowerCase());
-  const col = (k, d) => { const i = H.findIndex(x => x.includes(k)); return i >= 0 ? i : d; };   // d = fallback column (A=0) if a header is renamed
+  const named = H.some(x => x.includes("level"));   // real headers present: a missing column stays missing
+  const col = (k, d) => { const i = H.findIndex(x => x.includes(k)); return i >= 0 ? i : named ? -1 : d; };   // d = fallback column (A=0) if headers were renamed to "Column 1…"
   const vi = H.findIndex(x => x.includes("victor") && !x.includes("list"));
-  const idx = [col("spot",0),col("level",1),col("creator",2),col("verifier",3),vi >= 0 ? vi : 4,col("victor list",5),col("obby",6),col("image",7),col("video",8),col("pack",9)];
+  const idx = [col("spot",0),col("level",1),col("creator",2),col("verifier",3),vi >= 0 ? vi : named ? -1 : 4,col("victor list",5),col("obby",6),col("image",7),col("video",8),col("pack",9)];
   // a level's position is its row order in the sheet (top row = #1), so inserting a row moves everything below it down
   return rows.map(r => idx.map(i => i < 0 ? "" : r[i])).filter(r => String(r[1] || "").trim()).map((r, i) => toLevel([i + 1, ...r.slice(1)])); };
 const ACCEPT = /^\s*(accepted|approved|yes|y|true|✓|✔)\s*$/i;
