@@ -110,7 +110,7 @@ footer{border-top:1px solid var(--line);font-size:13px;color:var(--muted);paddin
     <main id="view"></main>
     <aside class="side">
       <section class="box"><h3>About the game</h3>
-        <p>Flat Obby II: Refreshed is a game made in Obby Creator on Roblox where every obstacle sits flat on the ground. Instead of jumping between platforms, you dodge the hazards as they come at you. This list ranks its hardest levels.</p>
+        <div id="about"><p>Flat Obby II: Refreshed is a game made in Obby Creator on Roblox where every obstacle sits flat on the ground. Instead of jumping between platforms, you dodge the hazards as they come at you. This list ranks its hardest levels.</p></div>
       </section>
       <section class="box"><h3>Find a level</h3>
         <input id="q" type="search" placeholder="Level, creator or player" aria-label="Search">
@@ -213,10 +213,10 @@ const parseCSV = t => { const rows = [[]]; let f = "", q = false;
     else if (c === '"') q = true; else if (c === ",") { rows.at(-1).push(f); f = ""; }
     else if (c === "\n") { rows.at(-1).push(f); f = ""; rows.push([]); } else if (c !== "\r") f += c; }
   rows.at(-1).push(f); return rows; };
-/* extra columns in Sheet1: "editors" and "guidelines", one entry per cell going down */
+/* extra columns in Sheet1: "editors", "guidelines" and "about", one entry per cell going down */
 const sideFromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x => x.trim().toLowerCase());
   const list = k => { const i = H.indexOf(k); return i < 0 ? [] : rows.map(r => (r[i] || "").trim()).filter(Boolean); };
-  return {editors: list("editors"), rules: list("guidelines")}; };
+  return {editors: list("editors"), rules: list("guidelines"), about: list("about")}; };
 const fromCSV = t => { const [h, ...rows] = parseCSV(t); const H = h.map(x => x.toLowerCase());
   const col = (k, d) => { const i = H.findIndex(x => x.includes(k)); return i >= 0 ? i : d; };   // d = fallback column (A=0) if a header is renamed
   const vi = H.findIndex(x => x.includes("victor") && !x.includes("list"));
@@ -344,7 +344,8 @@ const apply = (lt, rt) => {
   if (lt) { const L = fromCSV(lt); if (L.length) levels = L;
     const side = sideFromCSV(lt);
     if (side.editors.length) $("eds").textContent = side.editors.join(" · ");
-    if (side.rules.length) $("rules").innerHTML = side.rules.map(r => `<p>${esc(r)}</p>`).join(""); }
+    if (side.rules.length) $("rules").innerHTML = side.rules.map(r => `<p>${esc(r)}</p>`).join("");
+    if (side.about.length) $("about").innerHTML = side.about.map(r => `<p>${esc(r)}</p>`).join(""); }
   if (rt) RECORDS = recordsFromCSV(rt);
   setup(); route();
 };
